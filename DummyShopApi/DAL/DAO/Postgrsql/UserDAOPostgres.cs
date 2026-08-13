@@ -6,14 +6,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace DummyShopApi.DAL.DAO.Postgrsql
 {
-    public class UserDAOPostgres : IUserDAO
+    public class UserDAOPostgres(ISession db) : IUserDAO
     {
-        private readonly ISession _db;
-
-        public UserDAOPostgres(ISession db)
-        {
-            _db = db;
-        }
+        private readonly ISession _db = db;
 
         /// <inheritdoc/>
         public async Task<User> GetUserByUsername(string username)
@@ -29,7 +24,9 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 where email = @username;
                 """;
 
-            var users = await _db.Connection.QueryAsync<User>(query, new { username });
+            var connection = await _db.OpenConnectionAsync();
+
+            var users = await connection.QueryAsync<User>(query, new { username }, _db.Transaction);
 
             if(!users.Any())
             {
@@ -51,7 +48,9 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 """;
             var PH = new PasswordHasher<string>();
 
-            var hashedPassowrds = await _db.Connection.QueryAsync<string>(selectPasswordQuery, new { username });
+            var connection = await _db.OpenConnectionAsync();
+
+            var hashedPassowrds = await connection.QueryAsync<string>(selectPasswordQuery, new { username }, _db.Transaction);
 
             if(!hashedPassowrds.Any())
             {

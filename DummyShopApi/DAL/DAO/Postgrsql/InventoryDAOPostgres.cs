@@ -34,7 +34,9 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 join categories c on pc.category_id_fk = c.category_id
                 """;
 
-            IEnumerable<Product> products = await _db.Connection.QueryAsync<Product, Category, Product>(
+            var connection = await _db.OpenConnectionAsync();
+
+            IEnumerable<Product> products = await connection.QueryAsync<Product, Category, Product>(
                 query,
                 param: new { offset = (page - 1) * size, size },
                 map: (product, category) =>
@@ -46,7 +48,8 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
                     return product;
                 },
-                splitOn: "CategoryId"
+                splitOn: "CategoryId", 
+                transaction: _db.Transaction
             );
 
             products = products
@@ -75,7 +78,9 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 where product_id = @id;
                 """;
 
-            IEnumerable<Product> products = await _db.Connection.QueryAsync<Product, Category, Product>(
+            var connection = await _db.OpenConnectionAsync();
+
+            IEnumerable<Product> products = await connection.QueryAsync<Product, Category, Product>(
                 query,
                 (product, category) =>
                 {
@@ -84,7 +89,8 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                     return product;
                 },
                 new { id },
-                splitOn: "categoryid"
+                splitOn: "categoryid",
+                transaction: _db.Transaction
             );
 
             var newProducts = products
@@ -114,11 +120,12 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 where product_id = @id
                 """;
 
-            int row = await _db.Connection.ExecuteAsync(query, new { id, quantity }, _db.Transaction);
+            var connection = await _db.OpenConnectionAsync();
+
+            int row = await connection.ExecuteAsync(query, new { id, quantity }, _db.Transaction);
 
             if(row == 0)
             {
-                _db.Transaction.Rollback();
                 throw new NotFoundEntityException("Unable to find the product with specified id");
             }
 

@@ -22,12 +22,14 @@ namespace DummyShopApi.BLL.Implementation
 
         public async Task<string> SignIn(string username, string password)
         {
-            if(!await _db.User.Login(username, password))
+            await _db.BeginTransactionAsync();
+            if (!await _db.User.Login(username, password))
             {
                 throw new InvalidLoginException("The username or password is incorrect");
             }
 
             var user = await _db.User.GetUserByUsername(username);
+            await _db.CommitAsync();
 
             return GenerateJwtToken(username, user.Role);
         }
