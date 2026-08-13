@@ -5,6 +5,7 @@ using DummyShopApi.API.Filters;
 using DummyShopApi.BLL.Interfaces;
 using DummyShopApi.DAL;
 using DummyShopApi.DAL.DAO.Postgrsql;
+using DummyShopApi.DAL.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -50,7 +51,7 @@ namespace DummyShopApi.API.Controllers
                 );
             }).ToList();
 
-            var inventoryResponse = new GetInventoryResponse(page: page, size: size, products: inventory);
+            var inventoryResponse = new GetInventoryResponse(page: page, size: inventory.Count(), products: inventory);
 
             return Ok(inventoryResponse);
         }
