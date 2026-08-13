@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
 		<TargetFramework>net8.0</TargetFramework>
@@ -23,7 +23,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Resource Include="initdb.d\ECommerceInit.sql" />
+		<None Include="initdb.d\ECommerceInit.sql">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+		</None>
+
+		<Compile Remove="initdb.d\ECommerceInit.sql" />
+		<EmbeddedResource Remove="initdb.d\ECommerceInit.sql" />
 	</ItemGroup>
 
 </Project>
