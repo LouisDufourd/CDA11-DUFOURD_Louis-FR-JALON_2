@@ -146,6 +146,7 @@ BEGIN;
 INSERT INTO orders_status(label) VALUES
 ('Panier'),
 ('Payée'),
+('À expédier'),
 ('Expédiée'),
 ('Livrée'),
 ('Annulée');
