@@ -18,7 +18,7 @@ namespace DummyShopApi.API.DTO.Request
     {
         public UpdateOrderStatusRequestValidator()
         {
-            var status = new List<string> { "Panier", "Payée", "Expédiée", "Livrée", "Annulée"};
+            var status = new List<string> { "Panier", "Payée", "Expédiée", "À expédier", "Livrée", "Annulée"};
             RuleFor(x => x.Status)
                 .NotEmpty()
                 .Must(status.Contains);

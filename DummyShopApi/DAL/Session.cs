@@ -1,32 +1,85 @@
-﻿using DummyShopApi.DAL.Entities;
-using Npgsql;
+﻿using DummyShopApi.DAL.DbProvider;
 using System.Data;
+using System.Data.Common;
 
 namespace DummyShopApi.DAL
 {
-    public class Session : ISession
+    public class Session : ISession, IAsyncDisposable
     {
-        private EDbType edbType;
-        public EDbType EDBType => edbType;
+        private readonly IDbProvider _provider;
 
-        public IDbConnection Connection { get; private set; }
-        public IDbTransaction Transaction { get; set; }
+        public EDbType EDBType => _provider.Type;
 
-        public Session(string connectionString, EDbType eDBType)
+        public IDbConnection? Connection { get; private set; }
+
+        public IDbTransaction? Transaction { get; private set; }
+
+        public Session(IDbProvider provider)
         {
-            edbType = eDBType;
+            _provider = provider;
+        }
 
-            switch (edbType)
+        public async Task<IDbConnection> OpenConnectionAsync()
+        {
+            Connection ??= await _provider.OpenConnectionAsync();
+
+            return Connection;
+        }
+
+        public async Task BeginTransactionAsync()
+        {
+            if (Transaction is not null)
+                throw new InvalidOperationException(
+                    "A transaction is already active.");
+
+            var connection = await OpenConnectionAsync();
+
+            Transaction =
+                await _provider.BeginTransactionAsync(connection);
+        }
+
+        public async Task CommitAsync()
+        {
+            if (Transaction is null)
+                throw new InvalidOperationException(
+                    "No transaction is active.");
+
+            await ((DbTransaction)Transaction).CommitAsync();
+
+            await DisposeTransactionAsync();
+        }
+
+        public async Task RollBackAsync()
+        {
+            if (Transaction is null)
+                return;
+
+            await ((DbTransaction)Transaction).RollbackAsync();
+
+            await DisposeTransactionAsync();
+        }
+
+        private async Task DisposeTransactionAsync()
+        {
+            if (Transaction is not null)
             {
-                case EDbType.POSTGRESQL:
-                    var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionString);
-                    dataSourceBuilder.MapEnum<EOrderProductStatus>("product_order_status");
-                    dataSourceBuilder.MapEnum<ERole>("roles");
-                    var dataSource = dataSourceBuilder.Build();
-                    Connection = dataSource.OpenConnection();
-                    break;
-                default:
-                    throw new NotImplementedException();
+                await ((IAsyncDisposable)Transaction).DisposeAsync();
+                Transaction = null;
+            }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            if (Transaction is not null)
+            {
+                await ((IAsyncDisposable)Transaction).DisposeAsync();
+                Transaction = null;
+            }
+
+            if (Connection is not null)
+            {
+                await ((IAsyncDisposable)Connection).DisposeAsync();
+                Connection = null;
             }
         }
     }
