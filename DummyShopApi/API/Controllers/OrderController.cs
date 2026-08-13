@@ -40,7 +40,7 @@ namespace DummyShopApi.API.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> GetOrders([FromQuery] int page = 1, [FromQuery] string? status = null)
         {
-            if(page < 1)
+            if (page < 1)
             {
                 throw new NotImplementedException();
             }
@@ -49,7 +49,7 @@ namespace DummyShopApi.API.Controllers
             var orders = await _service.GetOrdersAsync(page, size, status);
             var orderResponses = new GetOrdersResponse(
                 page,
-                size,
+                orders.Count(),
                 orders: orders.Select((o) =>
                 {
                     return new OrderListItem(
@@ -86,9 +86,9 @@ namespace DummyShopApi.API.Controllers
             int size = 20;
             var products = await _service.GetOrderProductsAsync(id, page, size, status);
             var response = new GetOrderProductsResponse(
-                products: products.Select(p => new OrderProductListItem(p.Id, p.Status.ToString())).ToList(),
-                page,
-                size
+                products: products.Select(p => new OrderProductListItem(p.Id, p.Status.ToString(), p.Quantity)).ToList(),
+                Math.Max(page, 1),
+                products.Count()
             );
 
             return Ok(response);
@@ -104,7 +104,7 @@ namespace DummyShopApi.API.Controllers
             int size = 20;
             var products = await _service.GetOrdersProductsAsync(page, size, "none");
 
-            var response = new GetOrdersProductsResponse(products.Select(p => new OrdersProductsItem(p.Id, p.Name, p.Quantity)).ToList(), page, size);
+            var response = new GetOrdersProductsResponse(products.Select(p => new OrdersProductsItem(p.Id, p.Name, p.Quantity)).ToList(), page, products.Count());
 
             return Ok(response);
         }
@@ -154,6 +154,30 @@ namespace DummyShopApi.API.Controllers
         public async Task<IActionResult> UpdateProductStatus([FromBody] UpdateProductStatusRequest updateProductStatus, [FromRoute] int id)
         {
             await _service.PatchProductStatus(updateProductStatus.ProductId, orderId: id, updateProductStatus.Status);
+            return Ok();
+        }
+
+        /// <summary>
+        /// Update the status of a non picked product from multiple orders
+        /// </summary>
+        /// <param name="updateProductStatus">The new status information for the product</param>
+        /// <returns>An empty response when the update succeeds</returns>
+        /// <response code="200">If the product status was updated successfully</response>
+        /// <response code="400">If the request validation failed</response>
+        /// <response code="401">If the user is not authenticated</response>
+        /// <response code="403">If the user does not have the required role</response>
+        /// <response code="404">If the product was not found</response>
+        [HttpPatch("products/status")]
+        [Authorize(Roles = "Manager, Inventory")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> UpdateAllProductStatus([FromBody] UpdateProductStatusRequest updateProductStatus)
+        {
+            await _service.PatchProductStatus(updateProductStatus.ProductId, updateProductStatus.Status);
+
             return Ok();
         }
     }

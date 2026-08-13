@@ -73,5 +73,7 @@ namespace DummyShopApi.DAL.DAO.Interfaces
         /// Thrown when the specified order or product does not exist.
         /// </exception>
         public Task PatchProductStatusAsync(int productId, int orderId, EOrderProductStatus status);
+        
+        public Task PatchProductStatusAsync(int productId, EOrderProductStatus status);
     }
 }

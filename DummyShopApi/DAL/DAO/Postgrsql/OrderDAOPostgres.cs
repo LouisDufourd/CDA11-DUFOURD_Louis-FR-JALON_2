@@ -2,20 +2,13 @@
 using DummyShopApi.DAL.DAO.Interfaces;
 using DummyShopApi.DAL.Entities;
 using DummyShopApi.Domain.Exceptions;
-using System.Data;
-using System.Drawing;
 using System.Text;
 
 namespace DummyShopApi.DAL.DAO.Postgrsql
 {
-    public class OrderDAOPostgres : IOrderDAO
+    public class OrderDAOPostgres(ISession db) : IOrderDAO
     {
-        private readonly ISession _db;
-
-        public OrderDAOPostgres(ISession db)
-        {
-            _db = db;
-        }
+        private readonly ISession _db = db;
 
         /// <inheritdoc/>
         public async Task<IEnumerable<Order>> GetAllAsync(int page = 1, int size = 20, string? status = null)
@@ -32,7 +25,15 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 offset @offset;
                 """;
 
-            return await _db.Connection.QueryAsync<Order>(query, new { limit = size, offset = page * size - size, status = status?.ToLower() });
+            var connection = await _db.OpenConnectionAsync();
+
+            var orders = await connection.QueryAsync<Order>(
+                query, 
+                new { limit = size, offset = page * size - size, status = status?.ToLower() },
+                _db.Transaction
+            );
+
+            return orders;
         }
 
         /// <inheritdoc/>
@@ -52,7 +53,10 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 offset @offset;
                 """;
 
-            return await _db.Connection.QueryAsync<Product>(query, new { limit = size, offset = page * size - size, status = status.ToString().ToLower() });
+            var connection = await _db.OpenConnectionAsync();
+
+            var products = await connection.QueryAsync<Product>(query, new { limit = size, offset = page * size - size, status = status.ToString().ToLower() }, _db.Transaction);
+            return products;
         }
 
         /// <inheritdoc/>
@@ -67,7 +71,9 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                 where order_id = @id;
                 """;
 
-            var order = await _db.Connection.QuerySingleAsync<Order>(query, new { id });
+            var connection = await _db.OpenConnectionAsync();
+
+            var order = await connection.QuerySingleAsync<Order>(query, new { id }, _db.Transaction);
 
             if (order == null)
             {
@@ -87,7 +93,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                     p.price,
                     p.quantity,
                     p.description,
-                    op.status
+                    op.status::text as status
                 from orders_products op
                 join products p on p.product_id = op.product_id_fk
                 where order_id_fk = @id
@@ -108,29 +114,35 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
             query.AppendLine("limit @size");
             query.AppendLine("offset @offset");
 
-            return await _db.Connection.QueryAsync<OrderProduct>(query.ToString(), parameters);
+            var connection = await _db.OpenConnectionAsync();
+
+            return await connection.QueryAsync<OrderProduct>(query.ToString(), parameters, _db.Transaction);
         }
 
         /// <inheritdoc/>
         public async Task<Order> PatchOrderStatusAsync(int id, string status)
         {
-            string query = """
+            const string query = """
                 update orders 
                 set order_status_id_fk = (
-                    select 
-                        order_status_id 
-                    from orders_status 
+                    select order_status_id from orders_status 
                     where label = @status
                     limit 1
                 )
                 where order_id = @id
                 """;
 
-            int row = await _db.Connection.ExecuteAsync(query, new { status, id }, _db.Transaction);
+            var connection = await _db.OpenConnectionAsync();
+
+            int row = await connection.ExecuteAsync(
+                query,
+                new { status, id },
+                _db.Transaction);
 
             if (row == 0)
             {
-                throw new NotFoundEntityException("Unable to update the entity with the specified id because it did not exist");
+                throw new NotFoundEntityException(
+                    "Unable to update the entity with the specified id because it did not exist");
             }
 
             return await GetByIdAsync(id);
@@ -147,7 +159,9 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                     order_id_fk = @orderId
                 """;
 
-            int row = await _db.Connection.ExecuteAsync(
+            var connection = await _db.OpenConnectionAsync();
+
+            int row = await connection.ExecuteAsync(
                 query,
                 new { orderId, productId, status = status.ToString().ToLower() },
                 _db.Transaction
@@ -155,9 +169,31 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
             if (row == 0)
             {
-                _db.Transaction.Rollback();
                 throw new NotFoundEntityException("Could not find any product with the specified id that are in the order with the specified id");
             }
+        }
+
+        /// <inheritdoc/>
+        public async Task PatchProductStatusAsync(int productId, EOrderProductStatus status)
+        {
+            string query = """
+                update orders_products
+                set status = @status::product_order_status
+                where 
+                    product_id_fk = @productId and
+                    status = @filter::product_order_status
+                """;
+
+            var connection = await _db.OpenConnectionAsync();
+
+            int row = await connection.ExecuteAsync(
+                query,
+                new { productId, status = status.ToString().ToLower(), filter = EOrderProductStatus.None.ToString().ToLower() },
+                _db.Transaction
+            );
+
+            if (row == 0)
+                throw new NotFoundEntityException("Could not find any product with the specified id that are in the order with the specified id");
         }
     }
 }

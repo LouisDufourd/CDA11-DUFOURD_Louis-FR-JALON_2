@@ -15,51 +15,84 @@ namespace DummyShopApi.BLL.Implementation
         }
 
         /// <inheritdoc/>
-        public Task<Order> GetOrderAsync(int id)
+        public async Task<Order> GetOrderAsync(int id)
         {
-            return _db.Order.GetByIdAsync(id);
+            await _db.BeginTransactionAsync();
+            var order = await _db.Order.GetByIdAsync(id);
+            await _db.CommitAsync();
+            return order;
         }
 
         /// <inheritdoc/>
-        public Task<IEnumerable<Product>> GetProductsAsync(int page = 1, int size = 20)
+        public async Task<IEnumerable<Product>> GetProductsAsync(int page = 1, int size = 20)
         {
-            return _db.Inventory.GetAllAsync(page: page, size: size);
+
+            await _db.BeginTransactionAsync();
+            var inventory = await _db.Inventory.GetAllAsync(page: page, size: size);
+            await _db.CommitAsync();
+            return inventory;
         }
 
         /// <inheritdoc/>
-        public Task<Product> GetProductAsync(int id)
+        public async Task<Product> GetProductAsync(int id)
         {
-            return _db.Inventory.GetByIdAsync(id);
+            await _db.BeginTransactionAsync();
+            var product = await _db.Inventory.GetByIdAsync(id);
+            await _db.CommitAsync();
+            return product;
         }
 
         /// <inheritdoc/>
         public async Task<Order> PatchOrderStatusAsync(int id, string status)
         {
-            _db.BeginTransaction();
-            var order = await _db.Order.PatchOrderStatusAsync(id, status);
-            _db.Commit();
-            return order;
+            await _db.BeginTransactionAsync();
+            try
+            {
+                var order = await _db.Order.PatchOrderStatusAsync(id, status);
+                await _db.CommitAsync();
+                return order;
+            }
+            catch
+            {
+               await  _db.RollBackAsync();
+                throw;
+            }
         }
 
         /// <inheritdoc/>
         public async Task<Product> PatchProductQuantityAsync(int productId, int quantity)
         {
-            _db.BeginTransaction();
-            var product = await _db.Inventory.PatchQuantityAsync(productId, quantity);
-            _db.Commit();
-            return product;
+            await _db.BeginTransactionAsync();
+            try
+            {
+                var product = await _db.Inventory.PatchQuantityAsync(productId, quantity);
+                await _db.CommitAsync();
+                return product;
+            }
+            catch
+            {
+                await _db.RollBackAsync();
+                throw;
+            }
+            
         }
 
         /// <inheritdoc/>
-        public Task<IEnumerable<Order>> GetOrdersAsync(int page = 1, int size = 20, string? status = null)
+        public async Task<IEnumerable<Order>> GetOrdersAsync(int page = 1, int size = 20, string? status = null)
         {
-            return _db.Order.GetAllAsync(page, size, status);
+            await _db.BeginTransactionAsync();
+            var orders = await _db.Order.GetAllAsync(page, size, status);
+            await _db.CommitAsync();
+            return orders;
         }
 
         /// <inheritdoc/>
         public async Task<IEnumerable<OrderProduct>> GetOrderProductsAsync(int id, int page = 1, int size = 20, string? status = null)
         {
-            return await _db.Order.GetProductsAsync(id, page, size, GetOrderProductStatusFromNullableString(status));
+            await _db.BeginTransactionAsync();
+            var product = await _db.Order.GetProductsAsync(id, page, size, GetOrderProductStatusFromNullableString(status));
+            await _db.CommitAsync();
+            return product;
         }
 
         /// <inheritdoc/>
@@ -72,21 +105,58 @@ namespace DummyShopApi.BLL.Implementation
                 throw new ValidationException("Unable to convert status to an enumerable");
             }
 
-            _db.BeginTransaction();
-            await _db.Order.PatchProductStatusAsync(productId: productId, orderId: orderId, status: enumStatus.Value);
-            _db.Commit();
+            await _db.BeginTransactionAsync();
+            try
+            {
+                await _db.Order.PatchProductStatusAsync(productId: productId, orderId: orderId, status: enumStatus.Value);
+                await _db.CommitAsync();
+            }
+            catch
+            {
+                await _db.RollBackAsync();
+                throw;
+            }
+        }
+
+        /// <inheritdoc/>
+        public async Task PatchProductStatus(int productId, string status)
+        {
+            var enumStatus = GetOrderProductStatusFromNullableString(status);
+
+            if (enumStatus == null)
+            {
+                throw new ValidationException("Unable to convert status to an enumerable");
+            }
+
+            await _db.BeginTransactionAsync();
+            try
+            {
+                await _db.Order.PatchProductStatusAsync(productId: productId, status: enumStatus.Value);
+                await _db.CommitAsync();
+            }
+            catch
+            {
+                await _db.RollBackAsync();
+                throw;
+            }
         }
 
         /// <inheritdoc/>
         public async Task<User> GetUser(string username)
         {
-            return await _db.User.GetUserByUsername(username);
+            await _db.BeginTransactionAsync();
+            var user = await _db.User.GetUserByUsername(username);
+            await _db.CommitAsync();
+            return user;
         }
 
         /// <inheritdoc/>
         public async Task<IEnumerable<Product>> GetOrdersProductsAsync(int page = 1, int size = 20, string status = "none")
         {
-            return await _db.Order.GetAllProductsAsync(page, size, GetOrderProductStatusFromString(status));
+            await _db.BeginTransactionAsync();
+            var products = await _db.Order.GetAllProductsAsync(page, size, GetOrderProductStatusFromString(status));
+            await _db.CommitAsync();
+            return products;
         }
 
         /// <summary>
@@ -137,7 +207,7 @@ namespace DummyShopApi.BLL.Implementation
                     enumStatus = EOrderProductStatus.Packed;
                     break;
                 default:
-                    throw new NotImplementedException();
+                    throw new ValidationException("Unknown status type");
             }
 
             return enumStatus;

@@ -74,6 +74,14 @@ namespace DummyShopApi.BLL.Interfaces
         Task PatchProductStatus(int productId, int orderId, string status);
 
         /// <summary>
+        /// Updates the status of a product inside an order.
+        /// </summary>
+        /// <param name="productId">The product identifier.</param>
+        /// <param name="status">The new product order status.</param>
+        /// <returns>A task representing the asynchronous update operation.</returns>
+        Task PatchProductStatus(int productId, string status);
+
+        /// <summary>
         /// Retrieves a user by username.
         /// </summary>
         /// <param name="username">The username used to identify the user.</param>
