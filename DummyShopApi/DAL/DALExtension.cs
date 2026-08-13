@@ -1,32 +1,53 @@
-﻿namespace DummyShopApi.DAL
-{
-    public class DALOptions
-    {
-        public EDbType? TypeDB { get; set; }
-        public string ConnectionString { get; set; }
-    }
+﻿using DummyShopApi.DAL.DbProvider;
+using Microsoft.AspNetCore.Builder.Extensions;
 
+namespace DummyShopApi.DAL
+{
     public static class DALExtension
     {
         public static IServiceCollection AddDAL(this IServiceCollection services, Action<DALOptions>? configure)
         {
-            DALOptions options = new DALOptions();
+            var options = new DALOptions();
 
             configure?.Invoke(options);
 
             if (options.TypeDB is null)
             {
-                throw new Exception("Property TypeDB needs to be set in appsettings.json");
+                throw new Exception("Property TypeDB needs to be set.");
             }
 
-            if (options.ConnectionString is null)
+            if (string.IsNullOrWhiteSpace(options.ConnectionString))
             {
-                throw new Exception("Property ConnectionString need to be set in appsettings.json");
+                throw new Exception("Property ConnectionString needs to be set.");
             }
 
-            services.AddScoped<IUOW, UOW>((_) => new UOW(options.ConnectionString, options.TypeDB.Value));
+            IDbProvider provider;
+
+            switch(options.TypeDB)
+            {
+                case EDbType.POSTGRESQL:
+                    provider = new PostgreSqlProvider(options.ConnectionString);
+                    break;
+                default:
+                    throw new NotImplementedException($"Database type {options.TypeDB} is not implemented.");
+            }
+
+            // One provider for the entire application.
+            services.AddSingleton(provider);
+
+            // One session per HTTP request.
+            services.AddScoped<ISession, Session>();
+
+            // One UOW per HTTP request.
+            services.AddScoped<IUOW, UOW>();
 
             return services;
         }
+    }
+
+    public class DALOptions
+    {
+        public EDbType? TypeDB;
+        public  string? ConnectionString;
     }
 }

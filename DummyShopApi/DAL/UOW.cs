@@ -31,21 +31,24 @@ namespace DummyShopApi.DAL
         /// </summary>
         /// <param name="connectionString">The database connection string.</param>
         /// <param name="eDBType">The type of database provider to use.</param>
-        public UOW(string connectionString, EDbType eDBType)
+        public UOW(ISession db)
         {
-            _db = new Session(connectionString, eDBType);
-
-            switch (_db.EDBType)
+            _db = db;
+            CurrentDictionary = new Dictionary<Type, object>
             {
-                case EDbType.POSTGRESQL:
-                    CurrentDictionary = new Dictionary<Type, object>
-                    {
-                        { typeof(IInventoryDAO), new InventoryDAOPostgres(_db) },
-                        { typeof(IOrderDAO), new OrderDAOPostgres(_db) },
-                        { typeof(IUserDAO), new UserDAOPostgres(_db) }
-                    };
-                    break;
-            }
+                {
+                    typeof(IInventoryDAO),
+                    new InventoryDAOPostgres(_db)
+                },
+                {
+                    typeof(IOrderDAO),
+                    new OrderDAOPostgres(_db)
+                },
+                {
+                    typeof(IUserDAO),
+                    new UserDAOPostgres(_db)
+                }
+            };
         }
 
         /// <summary>
@@ -54,36 +57,25 @@ namespace DummyShopApi.DAL
         /// <exception cref="Exception">
         /// Thrown when a transaction is already active.
         /// </exception>
-        public void BeginTransaction()
+        public async Task BeginTransactionAsync()
         {
-            if (_db.Transaction is null)
-                _db.Transaction = _db.Connection.BeginTransaction();
-            else
-                throw new Exception("Application transaction is already open");
+            await _db.BeginTransactionAsync();
         }
 
         /// <summary>
         /// Commits the current database transaction.
         /// </summary>
-        public void Commit()
+        public async Task CommitAsync()
         {
-            if (_db.Transaction is not null)
-            {
-                _db.Transaction.Commit();
-                _db.Transaction = null;
-            }
+            await _db.CommitAsync();
         }
 
         /// <summary>
         /// Rolls back the current database transaction.
         /// </summary>
-        public void RollBack()
+        public async Task RollBackAsync()
         {
-            if (_db.Transaction is not null)
-            {
-                _db.Transaction.Rollback();
-                _db.Transaction = null;
-            }
+            await _db.RollBackAsync();
         }
     }
 }

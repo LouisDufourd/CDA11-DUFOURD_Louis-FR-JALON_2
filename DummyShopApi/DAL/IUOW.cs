@@ -13,16 +13,16 @@ namespace DummyShopApi.DAL
         /// <summary>
         /// Begin application transaction
         /// </summary>
-        public void BeginTransaction();
+        public Task BeginTransactionAsync();
 
         /// <summary>
         /// RollBack persitance context
         /// </summary>
-        public void RollBack();
+        public Task CommitAsync();
 
         /// <summary>
         /// Save persitance context
         /// </summary>
-        public void Commit();
+        public Task RollBackAsync();
     }
 }
