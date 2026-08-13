@@ -21,7 +21,7 @@ namespace TestIntegrations
             ResetDatabase();
             var stock = new GetInventoryResponse(
                 1,
-                20,
+                8,
                 [
                     new(1, "Gaming Mouse", 40, ["Electronics", "Gaming"]),
                     new(2, "Mechanical Keyboard", 25, ["Computers"]),
@@ -100,7 +100,8 @@ namespace TestIntegrations
 
             var response = await _client.PutAsJsonAsync(
                 "/api/stock/inventory/1/quantity",
-                request);
+                request
+            );
 
             response.EnsureSuccessStatusCode();
 

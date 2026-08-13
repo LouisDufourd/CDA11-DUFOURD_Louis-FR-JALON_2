@@ -52,6 +52,7 @@ public class SecurityServiceTests
             Role = ERole.Manager
         };
 
+
         _userDao
             .Setup(x => x.Login(username, password))
             .ReturnsAsync(true);
@@ -72,6 +73,10 @@ public class SecurityServiceTests
             c => c.Type == ClaimTypes.Role &&
                  c.Value == nameof(ERole.Manager));
 
+        _uow.Verify(x => x.BeginTransactionAsync(), Times.Once);
+        _uow.Verify(x => x.CommitAsync(), Times.Once);
+        _uow.Verify(x => x.RollBackAsync(), Times.Never);
+
         _userDao.Verify(x => x.Login(username, password), Times.Once);
         _userDao.Verify(x => x.GetUserByUsername(username), Times.Once);
     }
@@ -82,12 +87,16 @@ public class SecurityServiceTests
         const string username = "admin";
         const string password = "admin";
 
+
         _userDao
             .Setup(x => x.Login(username, password))
             .ReturnsAsync(false);
 
         await Assert.ThrowsAsync<InvalidLoginException>(
             () => _service.SignIn(username, password));
+
+        _uow.Verify(x => x.BeginTransactionAsync(), Times.Once);
+        _uow.Verify(x => x.CommitAsync(), Times.Never);
 
         _userDao.Verify(x => x.Login(username, password), Times.Once);
         _userDao.Verify(x => x.GetUserByUsername(It.IsAny<string>()), Times.Never);

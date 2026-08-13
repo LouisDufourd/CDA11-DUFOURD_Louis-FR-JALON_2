@@ -52,6 +52,8 @@ namespace TestIntegrations.Fixtures
             {
                 connection.Execute(sql);
             }
+
+            NpgsqlConnection.ClearAllPools();
         }
 
         public void Login(ERole role = ERole.Manager)
