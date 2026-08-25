@@ -51,28 +51,19 @@ namespace DummyShopApi.DAL
             };
         }
 
-        /// <summary>
-        /// Starts a new database transaction.
-        /// </summary>
-        /// <exception cref="Exception">
-        /// Thrown when a transaction is already active.
-        /// </exception>
+        /// <inheritdoc/>
         public async Task BeginTransactionAsync()
         {
             await _db.BeginTransactionAsync();
         }
 
-        /// <summary>
-        /// Commits the current database transaction.
-        /// </summary>
+        /// <inheritdoc/>
         public async Task CommitAsync()
         {
             await _db.CommitAsync();
         }
 
-        /// <summary>
-        /// Rolls back the current database transaction.
-        /// </summary>
+        /// <inheritdoc/>
         public async Task RollBackAsync()
         {
             await _db.RollBackAsync();

@@ -1,6 +1,9 @@
-﻿namespace DummyShopApi.API.DTO.Response
+﻿using DummyShopApi.API.DTO.Models;
+using DummyShopApi.DAL.Entities;
+
+namespace DummyShopApi.API.DTO.Response
 {
-    public record GetOrdersProductsResponse
+    public class GetOrdersProductsResponse
     {
         public List<OrdersProductsItem> Products { get; set; }
         public int Page { get; set; }

@@ -67,7 +67,7 @@ namespace DummyShopApi.API.Controllers
         /// <response code="403">If the user does not have the required role</response>
         /// <response code="404">If the product was not found</response>
         [HttpGet("inventory/{id}")]
-        [Authorize(Roles = "Manager, Inventory")]
+        [Authorize(Roles = "Manager, Inventory, Packer")]
         [ProducesResponseType(typeof(GetProductResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]

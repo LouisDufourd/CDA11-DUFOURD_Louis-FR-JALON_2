@@ -21,9 +21,10 @@ namespace DummyShopApi.API.Filters
         {
             _exceptionHandlers = new Dictionary<Type, Action<ExceptionContext>>
             {
-                { typeof(NotFoundEntityException), HandleNotFoundException },
+                { typeof(EntityNotFoundException), HandleNotFoundException },
                 { typeof(ValidationException), HandleValidationException },
-                { typeof(InvalidLoginException), HandleInvalidLoginException }
+                { typeof(InvalidLoginException), HandleInvalidLoginException },
+                { typeof(UnauthorizedStatusChangeException), HandleUnauthorizedStatusChangeException }
             };
         }
 
@@ -129,7 +130,7 @@ namespace DummyShopApi.API.Filters
         /// </param>
         private void HandleNotFoundException(ExceptionContext context)
         {
-            var exception = context.Exception as NotFoundEntityException;
+            var exception = context.Exception as EntityNotFoundException;
 
             var details = new ProblemDetails()
             {
@@ -162,6 +163,21 @@ namespace DummyShopApi.API.Filters
             };
 
             context.Result = new UnauthorizedObjectResult(detail);
+
+            context.ExceptionHandled = true;
+        }
+        private void HandleUnauthorizedStatusChangeException(ExceptionContext context)
+        {
+            var exception = context.Exception as UnauthorizedStatusChangeException;
+
+            var detail = new ProblemDetails()
+            {
+                Type = "",
+                Title = "Erreur lors du changement de status",
+                Detail = exception?.Message
+            };
+
+            context.Result = new ConflictObjectResult(detail);
 
             context.ExceptionHandled = true;
         }

@@ -2,7 +2,7 @@
 {
     public class OrderStatus: IEntity
     {
-        public int orderStatusId { get; set; }
-        public string label { get; set; }
+        public int OrderStatusId { get; set; }
+        public string Label { get; set; }
     }
 }

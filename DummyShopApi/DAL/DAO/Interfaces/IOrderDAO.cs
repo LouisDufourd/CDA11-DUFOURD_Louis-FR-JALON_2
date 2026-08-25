@@ -22,14 +22,14 @@ namespace DummyShopApi.DAL.DAO.Interfaces
         /// <param name="size">The number of orders per page.</param>
         /// <param name="status">order status filter by</param>
         /// <returns></returns>
-        Task<IEnumerable<Product>> GetAllProductsAsync(int page, int size, EOrderProductStatus status);
+        Task<IEnumerable<Product>> GetProductsAsync(int page, int size, EOrderProductStatus status);
 
         /// <summary>
         /// Retrieves an order by its identifier.
         /// </summary>
         /// <param name="id">The identifier of the order.</param>
         /// <returns>The requested order.</returns>
-        /// <exception cref="NotFoundEntityException">
+        /// <exception cref="EntityNotFoundException">
         /// Thrown when no order with the specified identifier exists.
         /// </exception>
         public Task<Order> GetByIdAsync(int id);
@@ -42,14 +42,10 @@ namespace DummyShopApi.DAL.DAO.Interfaces
         /// <param name="size">The number of products per page.</param>
         /// <param name="status">Optional product status to filter by.</param>
         /// <returns>A collection of products belonging to the order.</returns>
-        /// <exception cref="NotFoundEntityException">
+        /// <exception cref="EntityNotFoundException">
         /// Thrown when no order with the specified identifier exists.
         /// </exception>
-        public Task<IEnumerable<OrderProduct>> GetProductsAsync(
-            int id,
-            int page = 1,
-            int size = 20,
-            EOrderProductStatus? status = null);
+        public Task<IEnumerable<OrderProduct>> GetProductsAsync(int id, int page = 1, int size = 20, EOrderProductStatus? status = null);
 
         /// <summary>
         /// Updates the status of an order.
@@ -57,7 +53,7 @@ namespace DummyShopApi.DAL.DAO.Interfaces
         /// <param name="id">The identifier of the order.</param>
         /// <param name="status">The new status of the order.</param>
         /// <returns>The updated order.</returns>
-        /// <exception cref="NotFoundEntityException">
+        /// <exception cref="EntityNotFoundException">
         /// Thrown when no order with the specified identifier exists.
         /// </exception>
         public Task<Order> PatchOrderStatusAsync(int id, string status);
@@ -69,7 +65,7 @@ namespace DummyShopApi.DAL.DAO.Interfaces
         /// <param name="productId">The identifier of the product.</param>
         /// <param name="status">The new product status (ToPicked, Picked, or Packed).</param>
         /// <returns>A task that represents the asynchronous operation.</returns>
-        /// <exception cref="NotFoundEntityException">
+        /// <exception cref="EntityNotFoundException">
         /// Thrown when the specified order or product does not exist.
         /// </exception>
         public Task PatchProductStatusAsync(int productId, int orderId, EOrderProductStatus status);

@@ -262,27 +262,27 @@ INSERT INTO addresses(street_number, street_name, city, postcode, country, creat
 ('33','Rue du Vieux Marché','Rouen','76000','France', now() - interval '33 days');
 
 -- 7) users (20) (FK address_id_fk ok)
-INSERT INTO users(address_id_fk, name, firstname, email, password, created_at, admin) VALUES
-(1, 'Durand','Léa','lea.durand@example.com', '$2b$10$fakehash_lea', now() - interval '55 days', false),
-(2, 'Martin','Hugo','hugo.martin@example.com', '$2b$10$fakehash_hugo', now() - interval '53 days', false),
-(3, 'Bernard','Inès','ines.bernard@example.com', '$2b$10$fakehash_ines', now() - interval '50 days', false),
-(4, 'Petit','Lucas','lucas.petit@example.com', '$2b$10$fakehash_lucas', now() - interval '49 days', false),
-(5, 'Robert','Emma','emma.robert@example.com', '$2b$10$fakehash_emma', now() - interval '47 days', false),
-(6, 'Richard','Noah','noah.richard@example.com', '$2b$10$fakehash_noah', now() - interval '46 days', false),
-(7, 'Moreau','Chloé','chloe.moreau@example.com', '$2b$10$fakehash_chloe', now() - interval '44 days', false),
-(8, 'Fournier','Louis','louis.fournier@example.com', '$2b$10$fakehash_louis', now() - interval '43 days', false),
-(9, 'Girard','Jade','jade.girard@example.com', '$2b$10$fakehash_jade', now() - interval '42 days', false),
-(10,'Andre','Liam','liam.andre@example.com', '$2b$10$fakehash_liam', now() - interval '41 days', false),
-(11,'Admin','Shop','admin@shop.local', 'AQAAAAIAAYagAAAAED6r7A8A7QdciN63qqEno/6w03VxFMDRsjTNNu+MN12RnRLM0jNcsR14Ea3ceE9kRQ==', now() - interval '100 days', true), -- PWD : 0QxjcIBGgIbjT
-(12,'Lopez','Manon','manon.lopez@example.com', '$2b$10$fakehash_manon', now() - interval '40 days', false),
-(13,'Nguyen','Adam','adam.nguyen@example.com', '$2b$10$fakehash_adam', now() - interval '39 days', false),
-(14,'Lefevre','Zoé','zoe.lefevre@example.com', '$2b$10$fakehash_zoe', now() - interval '38 days', false),
-(15,'Dubois','Lina','lina.dubois@example.com', '$2b$10$fakehash_lina', now() - interval '37 days', false),
-(16,'Roux','Maël','mael.roux@example.com', '$2b$10$fakehash_mael', now() - interval '36 days', false),
-(17,'Vincent','Sarah','sarah.vincent@example.com', '$2b$10$fakehash_sarah', now() - interval '35 days', false),
-(18,'Mercier','Enzo','enzo.mercier@example.com', 'AQAAAAIAAYagAAAAEGrWRdXQmzg20IcycksgJUOdeSCyV3szr+KMACPJ29Zg+PR2Snj9awzyidLP/ts0jg==', now() - interval '34 days', false),
-(19,'Garnier','Anaïs','anais.garnier@example.com', '+PBDQsv97atRiMJe7CGP392tzYRxZT4V/SASSO52hDgw==', now() - interval '33 days', false),
-(20,'Faure','Tom','tom.faure@example.com', '+oJkCXN8oVewacnCTQ3meumMMXZ20Zna34vKV7Vn8zqpQ==', now() - interval '32 days', false);
+INSERT INTO users(address_id_fk, name, firstname, email, password, created_at, email_verified, admin) VALUES
+(1, 'Durand','Léa','lea.durand@example.com', '$2b$10$fakehash_lea', now() - interval '55 days', false, false),
+(2, 'Martin','Hugo','hugo.martin@example.com', '$2b$10$fakehash_hugo', now() - interval '53 days', false, false),
+(3, 'Bernard','Inès','ines.bernard@example.com', '$2b$10$fakehash_ines', now() - interval '50 days', false, false),
+(4, 'Petit','Lucas','lucas.petit@example.com', '$2b$10$fakehash_lucas', now() - interval '49 days', false, false),
+(5, 'Robert','Emma','emma.robert@example.com', '$2b$10$fakehash_emma', now() - interval '47 days', false, false),
+(6, 'Richard','Noah','noah.richard@example.com', '$2b$10$fakehash_noah', now() - interval '46 days', false, false),
+(7, 'Moreau','Chloé','chloe.moreau@example.com', '$2b$10$fakehash_chloe', now() - interval '44 days', false, false),
+(8, 'Fournier','Louis','louis.fournier@example.com', '$2b$10$fakehash_louis', now() - interval '43 days', false, false),
+(9, 'Girard','Jade','jade.girard@example.com', '$2b$10$fakehash_jade', now() - interval '42 days', false, false),
+(10,'Andre','Liam','liam.andre@example.com', '$2b$10$fakehash_liam', now() - interval '41 days', false, false),
+(11,'Admin','Shop','admin@shop.local', 'AQAAAAIAAYagAAAAED6r7A8A7QdciN63qqEno/6w03VxFMDRsjTNNu+MN12RnRLM0jNcsR14Ea3ceE9kRQ==', now() - interval '100 days', true, true), -- role: manager PWD : 0QxjcIBGgIbjT
+(12,'Lopez','Manon','manon.lopez@example.com', '$2b$10$fakehash_manon', now() - interval '40 days', false, false),
+(13,'Nguyen','Adam','adam.nguyen@example.com', '$2b$10$fakehash_adam', now() - interval '39 days', false, false),
+(14,'Lefevre','Zoé','zoe.lefevre@example.com', '$2b$10$fakehash_zoe', now() - interval '38 days', false, false),
+(15,'Dubois','Lina','lina.dubois@example.com', '$2b$10$fakehash_lina', now() - interval '37 days', false, false),
+(16,'Roux','Maël','mael.roux@example.com', '$2b$10$fakehash_mael', now() - interval '36 days', false, false),
+(17,'Vincent','Sarah','sarah.vincent@example.com', '$2b$10$fakehash_sarah', now() - interval '35 days', false, false),
+(18,'Mercier','Enzo','enzo.mercier@example.com', 'AQAAAAIAAYagAAAAEGrWRdXQmzg20IcycksgJUOdeSCyV3szr+KMACPJ29Zg+PR2Snj9awzyidLP/ts0jg==', now() - interval '34 days', true, true),
+(19,'Garnier','Anaïs','anais.garnier@example.com', 'AQAAAAIAAYagAAAAENBKa2Kvn0FZ8dKbd+3gr8shjleeTdi0aRoT0KC77kZBf0os9D5hZoayM9m0lEP5Yw==', now() - interval '33 days', true, true), -- role: inventory PWD : eotVYxvFWrPEX6
+(20,'Faure','Tom','tom.faure@example.com', '+AQAAAAIAAYagAAAAEGwdlpDrPjtZ4ALUNdHennK1StzJa5jtByKNJ4Nsd3lKo5rHN3ouIxuD5c+rUE9SOw==', now() - interval '32 days', true, true); -- role: packer PWD : xTPR5qUeMKxe7
 
 -- 8) carts (1 par user) + user_id_fk UNIQUE respecté
 INSERT INTO carts(user_id_fk, created_at)
@@ -526,3 +526,5 @@ INSERT INTO employees(user_id_fk, role) VALUES
 (15,'packer');
 
 COMMIT;
+
+-- ROLLBACK;

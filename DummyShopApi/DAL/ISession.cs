@@ -4,7 +4,7 @@ namespace DummyShopApi.DAL
 {
     public interface ISession
     {
-        EDbType EDBType { get; }
+        EDbType DBType { get; }
 
         IDbConnection? Connection { get; }
 

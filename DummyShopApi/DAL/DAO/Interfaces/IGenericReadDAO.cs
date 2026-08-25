@@ -23,7 +23,7 @@ namespace DummyShopApi.DAL.DAO.Interfaces
         /// </summary>
         /// <param name="id">The identifier of the entity.</param>
         /// <returns>The requested entity.</returns>
-        /// <exception cref="NotFoundEntityException">
+        /// <exception cref="EntityNotFoundException">
         /// Thrown when no entity with the specified identifier exists.
         /// </exception>
         Task<T> GetByIdAsync(U id);

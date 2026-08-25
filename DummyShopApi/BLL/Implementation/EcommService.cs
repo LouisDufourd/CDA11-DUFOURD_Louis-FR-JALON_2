@@ -2,6 +2,7 @@
 using DummyShopApi.BLL.Interfaces;
 using DummyShopApi.DAL;
 using DummyShopApi.DAL.Entities;
+using DummyShopApi.Domain.Exceptions;
 using System.ComponentModel.DataAnnotations;
 
 namespace DummyShopApi.BLL.Implementation
@@ -45,16 +46,35 @@ namespace DummyShopApi.BLL.Implementation
         /// <inheritdoc/>
         public async Task<Order> PatchOrderStatusAsync(int id, string status)
         {
+            // Démarre une transaction afin de garantir l'intégrité des données.
             await _db.BeginTransactionAsync();
+
             try
             {
+                // Récupère les produits associés à la commande.
+                var products = await _db.Order.GetProductsAsync(id);
+
+                // Empêche le passage au statut « À expédier » si tous les produits
+                // n'ont pas encore été emballés.
+                if (products.Select(op => op.Status != EOrderProductStatus.Packed).Any()
+                    && status == "À expédier")
+                {
+                    throw new UnauthorizedStatusChangeException(
+                        "Il est impossible de marquer la commande comme prête à l'expédition car tous les produits ne sont pas emballés.");
+                }
+
+                // Met à jour le statut de la commande.
                 var order = await _db.Order.PatchOrderStatusAsync(id, status);
+
+                // Valide définitivement la transaction.
                 await _db.CommitAsync();
+
                 return order;
             }
             catch
             {
-               await  _db.RollBackAsync();
+                // Annule toutes les modifications en cas d'erreur.
+                await _db.RollBackAsync();
                 throw;
             }
         }
@@ -96,7 +116,7 @@ namespace DummyShopApi.BLL.Implementation
         }
 
         /// <inheritdoc/>
-        public async Task PatchProductStatus(int productId, int orderId, string status)
+        public async Task PatchProductStatusAsync(int productId, int orderId, string status)
         {
             var enumStatus = GetOrderProductStatusFromNullableString(status);
 
@@ -119,7 +139,7 @@ namespace DummyShopApi.BLL.Implementation
         }
 
         /// <inheritdoc/>
-        public async Task PatchProductStatus(int productId, string status)
+        public async Task PatchProductStatusAsync(int productId, string status)
         {
             var enumStatus = GetOrderProductStatusFromNullableString(status);
 
@@ -142,7 +162,7 @@ namespace DummyShopApi.BLL.Implementation
         }
 
         /// <inheritdoc/>
-        public async Task<User> GetUser(string username)
+        public async Task<User> GetUserAsync(string username)
         {
             await _db.BeginTransactionAsync();
             var user = await _db.User.GetUserByUsername(username);
@@ -154,7 +174,7 @@ namespace DummyShopApi.BLL.Implementation
         public async Task<IEnumerable<Product>> GetOrdersProductsAsync(int page = 1, int size = 20, string status = "none")
         {
             await _db.BeginTransactionAsync();
-            var products = await _db.Order.GetAllProductsAsync(page, size, GetOrderProductStatusFromString(status));
+            var products = await _db.Order.GetProductsAsync(page, size, GetOrderProductStatusFromString(status));
             await _db.CommitAsync();
             return products;
         }

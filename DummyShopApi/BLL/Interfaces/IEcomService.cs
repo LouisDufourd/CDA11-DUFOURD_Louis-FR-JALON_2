@@ -71,7 +71,7 @@ namespace DummyShopApi.BLL.Interfaces
         /// <param name="orderId">The order identifier.</param>
         /// <param name="status">The new product order status.</param>
         /// <returns>A task representing the asynchronous update operation.</returns>
-        Task PatchProductStatus(int productId, int orderId, string status);
+        Task PatchProductStatusAsync(int productId, int orderId, string status);
 
         /// <summary>
         /// Updates the status of a product inside an order.
@@ -79,14 +79,14 @@ namespace DummyShopApi.BLL.Interfaces
         /// <param name="productId">The product identifier.</param>
         /// <param name="status">The new product order status.</param>
         /// <returns>A task representing the asynchronous update operation.</returns>
-        Task PatchProductStatus(int productId, string status);
+        Task PatchProductStatusAsync(int productId, string status);
 
         /// <summary>
         /// Retrieves a user by username.
         /// </summary>
         /// <param name="username">The username used to identify the user.</param>
         /// <returns>The matching user.</returns>
-        Task<User> GetUser(string username);
+        Task<User> GetUserAsync(string username);
 
         /// <summary>
         /// Retreives ordered products

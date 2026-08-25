@@ -20,7 +20,7 @@ namespace DummyShopApi.BLL.Implementation
             _db = db;
         }
 
-        public async Task<string> SignIn(string username, string password)
+        public async Task<string> SignInAsync(string username, string password)
         {
             await _db.BeginTransactionAsync();
             if (!await _db.User.Login(username, password))

@@ -1,4 +1,4 @@
-﻿namespace DummyShopApi.API.DTO.Response
+﻿namespace DummyShopApi.API.DTO.Models
 {
     public record OrdersProductsItem
     {

@@ -8,7 +8,7 @@ namespace DummyShopApi.DAL
     {
         private readonly IDbProvider _provider;
 
-        public EDbType EDBType => _provider.Type;
+        public EDbType DBType => _provider.Type;
 
         public IDbConnection? Connection { get; private set; }
 

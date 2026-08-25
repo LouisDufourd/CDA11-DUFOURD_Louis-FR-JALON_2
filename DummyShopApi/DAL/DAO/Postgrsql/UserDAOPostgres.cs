@@ -30,7 +30,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
             if(!users.Any())
             {
-                throw new NotFoundEntityException("Unable to find user with the specidied username");
+                throw new EntityNotFoundException("Unable to find user with the specidied username");
             }
 
             return users.Single();

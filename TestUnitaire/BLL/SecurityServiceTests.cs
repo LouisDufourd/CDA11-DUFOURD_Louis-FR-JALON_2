@@ -61,7 +61,7 @@ public class SecurityServiceTests
             .Setup(x => x.GetUserByUsername(username))
             .ReturnsAsync(user);
 
-        var token = await _service.SignIn(username, password);
+        var token = await _service.SignInAsync(username, password);
 
         Assert.False(string.IsNullOrWhiteSpace(token));
 
@@ -93,7 +93,7 @@ public class SecurityServiceTests
             .ReturnsAsync(false);
 
         await Assert.ThrowsAsync<InvalidLoginException>(
-            () => _service.SignIn(username, password));
+            () => _service.SignInAsync(username, password));
 
         _uow.Verify(x => x.BeginTransactionAsync(), Times.Once);
         _uow.Verify(x => x.CommitAsync(), Times.Never);
@@ -114,11 +114,11 @@ public class SecurityServiceTests
 
         _userDao
             .Setup(x => x.GetUserByUsername(username))
-            .ThrowsAsync(new NotFoundEntityException(
+            .ThrowsAsync(new EntityNotFoundException(
                 "Unable to find user with the specified username"));
 
-        await Assert.ThrowsAsync<NotFoundEntityException>(
-            () => _service.SignIn(username, password));
+        await Assert.ThrowsAsync<EntityNotFoundException>(
+            () => _service.SignInAsync(username, password));
 
         _userDao.Verify(x => x.Login(username, password), Times.Once);
         _userDao.Verify(x => x.GetUserByUsername(username), Times.Once);

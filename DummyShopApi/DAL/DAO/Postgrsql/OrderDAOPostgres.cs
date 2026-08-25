@@ -37,7 +37,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
         }
 
         /// <inheritdoc/>
-        public async Task<IEnumerable<Product>> GetAllProductsAsync(int page, int size, EOrderProductStatus status)
+        public async Task<IEnumerable<Product>> GetProductsAsync(int page, int size, EOrderProductStatus status)
         {
             string query = """
                 select
@@ -77,7 +77,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
             if (order == null)
             {
-                throw new NotFoundEntityException("Unable to find entity with the specified id");
+                throw new EntityNotFoundException("Unable to find entity with the specified id");
             }
 
             return order;
@@ -122,6 +122,8 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
         /// <inheritdoc/>
         public async Task<Order> PatchOrderStatusAsync(int id, string status)
         {
+            // Requête SQL paramétrée permettant de mettre à jour le statut
+            // d'une commande à partir du libellé du statut.
             const string query = """
                 update orders 
                 set order_status_id_fk = (
@@ -130,21 +132,26 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
                     limit 1
                 )
                 where order_id = @id
-                """;
+            """;
 
+            // Récupère la connexion ouverte par le Unit of Work.
             var connection = await _db.OpenConnectionAsync();
 
+            // Exécute la mise à jour dans la transaction en cours.
             int row = await connection.ExecuteAsync(
                 query,
                 new { status, id },
                 _db.Transaction);
 
+            // Vérifie qu'une ligne a bien été modifiée.
+            // Si aucune ligne n'est affectée, la commande n'existe pas.
             if (row == 0)
             {
-                throw new NotFoundEntityException(
+                throw new EntityNotFoundException(
                     "Unable to update the entity with the specified id because it did not exist");
             }
 
+            // Recharge la commande afin de retourner sa version mise à jour.
             return await GetByIdAsync(id);
         }
 
@@ -169,7 +176,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
             if (row == 0)
             {
-                throw new NotFoundEntityException("Could not find any product with the specified id that are in the order with the specified id");
+                throw new EntityNotFoundException("Could not find any product with the specified id that are in the order with the specified id");
             }
         }
 
@@ -193,7 +200,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
             );
 
             if (row == 0)
-                throw new NotFoundEntityException("Could not find any product with the specified id that are in the order with the specified id");
+                throw new EntityNotFoundException("Could not find any product with the specified id that are in the order with the specified id");
         }
     }
 }

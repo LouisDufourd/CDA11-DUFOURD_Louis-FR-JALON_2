@@ -182,7 +182,7 @@ namespace TestUnitaire.BLL
         [Fact]
         public async Task PatchProductStatus_ShouldCommitTransaction()
         {
-            await _service.PatchProductStatus(1, 2, "packed");
+            await _service.PatchProductStatusAsync(1, 2, "packed");
 
             _uow.Verify(x => x.BeginTransactionAsync(), Times.Once);
             _uow.Verify(x => x.CommitAsync(), Times.Once);
@@ -200,7 +200,7 @@ namespace TestUnitaire.BLL
         public async Task PatchProductStatus_ShouldThrow_WhenStatusIsUnknown()
         {
             await Assert.ThrowsAsync<ValidationException>(() =>
-                _service.PatchProductStatus(1, 2, "banana"));
+                _service.PatchProductStatusAsync(1, 2, "banana"));
 
             _uow.Verify(x => x.BeginTransactionAsync(), Times.Never);
             _uow.Verify(x => x.CommitAsync(), Times.Never);
@@ -216,7 +216,7 @@ namespace TestUnitaire.BLL
             var products = new List<Product> { new(), new() };
 
             _orderDao
-                .Setup(x => x.GetAllProductsAsync(1, 20, expected))
+                .Setup(x => x.GetProductsAsync(1, 20, expected))
                 .ReturnsAsync(products);
 
             var result = await _service.GetOrdersProductsAsync(status: status);
@@ -224,7 +224,7 @@ namespace TestUnitaire.BLL
             Assert.Equal(2, result.Count());
 
             _orderDao.Verify(x =>
-                x.GetAllProductsAsync(1, 20, expected),
+                x.GetProductsAsync(1, 20, expected),
                 Times.Once);
 
             _uow.Verify(x => x.BeginTransactionAsync(), Times.Once);
@@ -237,7 +237,7 @@ namespace TestUnitaire.BLL
             await Assert.ThrowsAsync<ValidationException>(() => _service.GetOrdersProductsAsync(status: "banana"));
 
             _orderDao.Verify(x =>
-                x.GetAllProductsAsync(
+                x.GetProductsAsync(
                     It.IsAny<int>(),
                     It.IsAny<int>(),
                     It.IsAny<EOrderProductStatus>()),
@@ -250,7 +250,7 @@ namespace TestUnitaire.BLL
         [Fact]
         public async Task PatchAllProductStatus_ShouldCommitTransaction()
         {
-            await _service.PatchProductStatus(1, "packed");
+            await _service.PatchProductStatusAsync(1, "packed");
 
             _uow.Verify(x => x.BeginTransactionAsync(), Times.Once);
             _uow.Verify(x => x.CommitAsync(), Times.Once);
@@ -265,7 +265,7 @@ namespace TestUnitaire.BLL
         public async Task PatchAllProductStatus_ShouldThrow_WhenStatusIsUnknown()
         {
             await Assert.ThrowsAsync<ValidationException>(() =>
-                _service.PatchProductStatus(1, "banana"));
+                _service.PatchProductStatusAsync(1, "banana"));
 
             _orderDao.Verify(x =>
                 x.PatchProductStatusAsync(

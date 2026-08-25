@@ -1,5 +1,4 @@
 ﻿using DummyShopApi.DAL.DbProvider;
-using Microsoft.AspNetCore.Builder.Extensions;
 
 namespace DummyShopApi.DAL
 {

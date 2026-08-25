@@ -37,9 +37,9 @@ namespace DummyShopApi.API.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
         {
-            var key = await _security.SignIn(username: request.Username, password: request.Password);
+            var key = await _security.SignInAsync(username: request.Username, password: request.Password);
 
-            var user = await _ecom.GetUser(request.Username);
+            var user = await _ecom.GetUserAsync(request.Username);
 
             return Ok(new LoginResponse(key, user.Role.ToString()));
         }
@@ -58,7 +58,7 @@ namespace DummyShopApi.API.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> LoginSwagger([FromForm] LoginRequest request)
         {
-            var key = await _security.SignIn(password: request.Password, username: request.Username);
+            var key = await _security.SignInAsync(password: request.Password, username: request.Username);
 
             return Ok(new { access_token = key });
         }

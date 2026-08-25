@@ -8,7 +8,6 @@ namespace DummyShopApi.DAL.DbProvider
 
         Task<IDbConnection> OpenConnectionAsync();
 
-        Task<IDbTransaction> BeginTransactionAsync(
-            IDbConnection connection);
+        Task<IDbTransaction> BeginTransactionAsync(IDbConnection connection);
     }
 }

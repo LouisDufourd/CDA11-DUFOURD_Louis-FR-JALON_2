@@ -105,7 +105,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
             if(newProducts.Count == 0)
             {
-                throw new NotFoundEntityException("Unable to find the product using the specified id");
+                throw new EntityNotFoundException("Unable to find the product using the specified id");
             }
 
             return newProducts.Single();
@@ -126,7 +126,7 @@ namespace DummyShopApi.DAL.DAO.Postgrsql
 
             if(row == 0)
             {
-                throw new NotFoundEntityException("Unable to find the product with specified id");
+                throw new EntityNotFoundException("Unable to find the product with specified id");
             }
 
             return await GetByIdAsync(id);

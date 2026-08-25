@@ -8,6 +8,6 @@
         /// <param name="username">The email of the user</param>
         /// <param name="password">The password of the user</param>
         /// <returns>Token en Base64</returns>
-        public Task<string> SignIn(string username, string password);
+        public Task<string> SignInAsync(string username, string password);
     }
 }
