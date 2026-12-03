@@ -122,11 +122,6 @@ namespace DummyShopApi.API.Controllers
         /// <response code="409">If the order status was changed to "À éxpédier" and some product don't have as status "Packed"</response>
         [HttpPut("status")] // Endpoint : PUT /api/order/status
         [Authorize(Roles = "Manager, Packer")] // Seuls les utilisateurs autorisés peuvent modifier le statut.
-        [ProducesResponseType(typeof(Order), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> UpdateOrderStatus(
             [FromBody] UpdateOrderStatusRequest updateOrderStatusRequest)
         {

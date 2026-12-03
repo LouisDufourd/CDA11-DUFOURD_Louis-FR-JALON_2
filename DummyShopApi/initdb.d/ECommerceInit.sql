@@ -280,7 +280,7 @@ INSERT INTO users(address_id_fk, name, firstname, email, password, created_at, e
 (15,'Dubois','Lina','lina.dubois@example.com', '$2b$10$fakehash_lina', now() - interval '37 days', false, false),
 (16,'Roux','Maël','mael.roux@example.com', '$2b$10$fakehash_mael', now() - interval '36 days', false, false),
 (17,'Vincent','Sarah','sarah.vincent@example.com', '$2b$10$fakehash_sarah', now() - interval '35 days', false, false),
-(18,'Mercier','Enzo','enzo.mercier@example.com', 'AQAAAAIAAYagAAAAEGrWRdXQmzg20IcycksgJUOdeSCyV3szr+KMACPJ29Zg+PR2Snj9awzyidLP/ts0jg==', now() - interval '34 days', true, true),
+(18,'Mercier','Enzo','enzo.mercier@example.com', 'AQAAAAIAAYagAAAAEGrWRdXQmzg20IcycksgJUOdeSCyV3szr+KMACPJ29Zg+PR2Snj9awzyidLP/ts0jg==', now() - interval '34 days', true, true), 
 (19,'Garnier','Anaïs','anais.garnier@example.com', 'AQAAAAIAAYagAAAAENBKa2Kvn0FZ8dKbd+3gr8shjleeTdi0aRoT0KC77kZBf0os9D5hZoayM9m0lEP5Yw==', now() - interval '33 days', true, true), -- role: inventory PWD : eotVYxvFWrPEX6
 (20,'Faure','Tom','tom.faure@example.com', '+AQAAAAIAAYagAAAAEGwdlpDrPjtZ4ALUNdHennK1StzJa5jtByKNJ4Nsd3lKo5rHN3ouIxuD5c+rUE9SOw==', now() - interval '32 days', true, true); -- role: packer PWD : xTPR5qUeMKxe7
 
